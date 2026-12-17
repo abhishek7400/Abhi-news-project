@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>ALL INFORMATION</title>
+    <link rel="stylesheet" href="{% static 'css/demo.css' %}">
+</head>
+<body>
+    <h1>{{head_msg}}</h1>
+    <ul>
+        <li>{{sub_msg1}}</li>
+        <li>{{sub_msg2}}</li>
+        <li>{{sub_msg3}}</li>
+    </ul>
+    {% if type == 'movies' %}
+    <img src="{% static 'images/120 Bahadur.jpg' %}" alt="">
+    <img src="{% static 'images/Maalik.jpg' %}" alt="">
+    <img src="{% static 'images/Akhanda 2.jpg' %}" alt="">
+    <img src="{% static 'images/War 2.jpg' %}" alt="">
+    {% elif type == 'sports' %}
+    <img src="{% static 'images/cricket.jpg' %}" alt="">
+    <img src="{% static 'images/football.jpg' %}" alt="">
+    <img src="{% static 'images/hockey.jpg' %}" alt="">
+    <img src="{% static 'images/badminton.jpg' %}" alt="">
+    {% elif type == 'news' %}
+    <img src="{% static 'images/news1.jpg' %}" alt="">
+    <img src="{% static 'images/news2.jpg' %}" alt="">
+    <img src="{% static 'images/news3.jpg' %}" alt="">
+    <img src="{% static 'images/news4.jpg' %}" alt="">
+    {% endif %}
+
+
+
+</body>
+</html>
