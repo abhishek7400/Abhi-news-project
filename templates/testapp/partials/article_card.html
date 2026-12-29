@@ -1,0 +1,31 @@
+{% load static %}
+<article class="card card--{{ variant|default:'landscape' }}">
+    <a href="{{ article.get_absolute_url }}" class="card__media">
+        <img
+            src="{% static article.image_path %}"
+            alt="{{ article.image_alt|default:article.title }}"
+            loading="lazy"
+            class="card__img"
+        >
+        <span class="badge" style="--badge-color: {{ article.category.accent_color }};">
+            {{ article.category.name }}
+        </span>
+    </a>
+    <div class="card__body">
+        <h3 class="card__title">
+            <a href="{{ article.get_absolute_url }}">{{ article.title }}</a>
+        </h3>
+        {% if variant != 'compact' %}
+        <p class="card__summary">{{ article.summary }}</p>
+        {% endif %}
+        <div class="card__meta">
+            <span>{{ article.author }}</span>
+            <span aria-hidden="true">&bull;</span>
+            <time datetime="{{ article.published_at|date:'c' }}">{{ article.published_at|date:"M j, Y" }}</time>
+            {% if variant != 'poster' %}
+            <span aria-hidden="true">&bull;</span>
+            <span>{{ article.reading_time }} min read</span>
+            {% endif %}
+        </div>
+    </div>
+</article>

@@ -1,18 +1,158 @@
-<!DOCTYPE html>
+{% extends 'base.html' %}
 {% load static %}
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>Abhi News</title>
-    <link rel="stylesheet" href="{% static 'css/demo.css' %}">
-</head>
-<body>
-    <h1>Welcome To ABHI NEWS Portal</h1>
-    <img src="{% static 'images/news1.jpg' %}" alt="news1.jpg" >
-    <ul>
-        <li><a href="/movies">Movies Information</a></li>
-        <li><a href="/news">News Information</a></li>
-        <li><a href="/sports">Sports Information</a></li>
-    </ul>
-</body>
-</html>
+
+{% block title %}ABHI NEWS — Front Page | News, Movies &amp; Sports{% endblock %}
+
+{% block content %}
+<div class="container">
+    <!-- Hero Grid -->
+    {% if featured_article %}
+    <section class="hero-section" aria-label="Top stories">
+        <div class="hero-grid">
+            <article class="hero-lead">
+                <a href="{{ featured_article.get_absolute_url }}" class="hero-lead__media">
+                    <img
+                        src="{% static featured_article.image_path %}"
+                        alt="{{ featured_article.image_alt|default:featured_article.title }}"
+                        class="hero-lead__img"
+                    >
+                    <div class="hero-lead__overlay">
+                        <span class="badge badge--solid" style="--badge-color: {{ featured_article.category.accent_color }};">
+                            Featured &bull; {{ featured_article.category.name }}
+                        </span>
+                        <h1 class="hero-lead__title">{{ featured_article.title }}</h1>
+                        <p class="hero-lead__summary">{{ featured_article.summary }}</p>
+                        <div class="hero-lead__meta">
+                            <span>By {{ featured_article.author }}</span>
+                            <span aria-hidden="true">&bull;</span>
+                            <time datetime="{{ featured_article.published_at|date:'c' }}">{{ featured_article.published_at|date:"M j, Y" }}</time>
+                            <span aria-hidden="true">&bull;</span>
+                            <span>{{ featured_article.reading_time }} min read</span>
+                        </div>
+                    </div>
+                </a>
+            </article>
+
+            <aside class="hero-sidebar" aria-label="Latest headlines and trending">
+                <div class="panel-header">
+                    <h2 class="panel-title">Top Headlines</h2>
+                </div>
+                <div class="lead-list">
+                    {% for item in secondary_articles %}
+                    <article class="lead-item">
+                        <a href="{{ item.get_absolute_url }}" class="lead-item__thumb {% if item.category.is_poster_layout %}lead-item__thumb--poster{% endif %}">
+                            <img src="{% static item.image_path %}" alt="{{ item.image_alt|default:item.title }}" loading="lazy">
+                        </a>
+                        <div class="lead-item__content">
+                            <a href="{{ item.category.get_absolute_url }}" class="eyebrow" style="color: {{ item.category.accent_color }};">
+                                {{ item.category.name }}
+                            </a>
+                            <h3 class="lead-item__title">
+                                <a href="{{ item.get_absolute_url }}">{{ item.title }}</a>
+                            </h3>
+                            <span class="lead-item__meta">
+                                {{ item.published_at|date:"M j" }} &bull; {{ item.reading_time }} min read
+                            </span>
+                        </div>
+                    </article>
+                    {% endfor %}
+                </div>
+
+                <div class="panel-header panel-header--spaced">
+                    <h2 class="panel-title">Most Read</h2>
+                </div>
+                <ol class="trending-list">
+                    {% for item in trending_articles %}
+                    <li class="trending-item">
+                        <span class="trending-num">{{ forloop.counter|stringformat:"02d" }}</span>
+                        <div>
+                            <a href="{{ item.get_absolute_url }}" class="trending-link">{{ item.title }}</a>
+                            <span class="trending-meta">{{ item.category.name }} &bull; {{ item.views_count }} views</span>
+                        </div>
+                    </li>
+                    {% endfor %}
+                </ol>
+            </aside>
+        </div>
+    </section>
+    {% else %}
+    <section class="empty-state">
+        <h1>Welcome to ABHI NEWS</h1>
+        <p>No stories have been published yet. Run <code>python manage.py seed_news</code> or add articles in the admin panel.</p>
+    </section>
+    {% endif %}
+
+    <!-- Latest News Section -->
+    {% if news_articles %}
+    <section class="section" aria-labelledby="section-news">
+        <div class="section-header">
+            <div>
+                <span class="section-eyebrow" style="color: #c1121f;">World &amp; National</span>
+                <h2 class="section-title" id="section-news">Latest News</h2>
+            </div>
+            <a href="{% url 'news' %}" class="section-more">View all news &rarr;</a>
+        </div>
+        <div class="card-grid card-grid--4">
+            {% for article in news_articles %}
+            {% include 'testapp/partials/article_card.html' with article=article variant='landscape' %}
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
+
+    <!-- Movies Poster Showcase -->
+    {% if movies_articles %}
+    <section class="section section--tinted" aria-labelledby="section-movies">
+        <div class="section-header">
+            <div>
+                <span class="section-eyebrow" style="color: #b45309;">Cinema &amp; Box Office</span>
+                <h2 class="section-title" id="section-movies">Movies Spotlight</h2>
+            </div>
+            <a href="{% url 'movies' %}" class="section-more">Explore movies &rarr;</a>
+        </div>
+        <div class="card-grid card-grid--posters">
+            {% for article in movies_articles %}
+            {% include 'testapp/partials/article_card.html' with article=article variant='poster' %}
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
+
+    <!-- Sports Section -->
+    {% if sports_articles %}
+    <section class="section" aria-labelledby="section-sports">
+        <div class="section-header">
+            <div>
+                <span class="section-eyebrow" style="color: #0f766e;">Cricket, Football &amp; More</span>
+                <h2 class="section-title" id="section-sports">Sports Arena</h2>
+            </div>
+            <a href="{% url 'sports' %}" class="section-more">All sports &rarr;</a>
+        </div>
+        <div class="card-grid card-grid--4">
+            {% for article in sports_articles %}
+            {% include 'testapp/partials/article_card.html' with article=article variant='landscape' %}
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
+
+    <!-- Newsletter Banner -->
+    <section class="cta-banner" aria-labelledby="cta-heading">
+        <div class="cta-banner__copy">
+            <span class="section-eyebrow cta-eyebrow">Daily Dispatch</span>
+            <h2 id="cta-heading">Stay ahead of every headline.</h2>
+            <p>Subscribe to receive curated highlights from News, Movies, and Sports — concise, sharp, and completely free.</p>
+        </div>
+        <form action="{% url 'newsletter_subscribe' %}" method="post" class="cta-banner__form js-newsletter-form">
+            {% csrf_token %}
+            <input type="hidden" name="next" value="{{ request.get_full_path }}">
+            <div class="input-group input-group--lg">
+                <label for="cta-email" class="sr-only">Email address</label>
+                <input id="cta-email" type="email" name="email" placeholder="Enter your email address" required autocomplete="email">
+                <button type="submit" class="btn btn--primary btn--lg">Join Free</button>
+            </div>
+            <p class="form-feedback" aria-live="polite"></p>
+        </form>
+    </section>
+</div>
+{% endblock %}

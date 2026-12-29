@@ -1,0 +1,82 @@
+{% extends 'base.html' %}
+
+{% block title %}{% if query %}Search: {{ query }}{% else %}Search{% endif %} — ABHI NEWS{% endblock %}
+
+{% block content %}
+<div class="container">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+        <a href="{% url 'home' %}">Home</a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">Search</span>
+    </nav>
+
+    <header class="search-hero">
+        <h1 class="category-hero__title">Search ABHI NEWS</h1>
+        <p class="category-hero__desc">Explore stories across News, Movies, and Sports by keyword, topic, or author.</p>
+        <form action="{% url 'search' %}" method="get" class="search-page-form" role="search">
+            <label for="search-page-input" class="sr-only">Search query</label>
+            <input
+                id="search-page-input"
+                type="search"
+                name="q"
+                value="{{ query }}"
+                placeholder="Try 'cricket', 'Maalik', 'FIFA', or 'cyclone'..."
+                autofocus
+            >
+            <button type="submit" class="btn btn--primary btn--lg">Search</button>
+        </form>
+        {% if query %}
+        <p class="search-summary">
+            Found <strong>{{ total_count }}</strong> {{ total_count|pluralize:"result,results" }} for &ldquo;{{ query }}&rdquo;
+        </p>
+        {% endif %}
+    </header>
+
+    {% if query and page_obj.object_list %}
+    <section class="section section--compact">
+        <div class="card-grid card-grid--3">
+            {% for article in page_obj %}
+                {% if article.category.is_poster_layout %}
+                    {% include 'testapp/partials/article_card.html' with article=article variant='poster' %}
+                {% else %}
+                    {% include 'testapp/partials/article_card.html' with article=article variant='landscape' %}
+                {% endif %}
+            {% endfor %}
+        </div>
+
+        {% if page_obj.has_other_pages %}
+        <nav class="pagination" aria-label="Search pagination">
+            {% if page_obj.has_previous %}
+            <a href="?q={{ query|urlencode }}&amp;page={{ page_obj.previous_page_number }}" class="page-btn">&larr; Previous</a>
+            {% endif %}
+            <span class="page-info">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+            {% if page_obj.has_next %}
+            <a href="?q={{ query|urlencode }}&amp;page={{ page_obj.next_page_number }}" class="page-btn">Next &rarr;</a>
+            {% endif %}
+        </nav>
+        {% endif %}
+    </section>
+    {% elif query %}
+    <div class="empty-state">
+        <h2>No matching stories found</h2>
+        <p>Try a broader keyword or browse our popular picks below.</p>
+    </div>
+    {% endif %}
+
+    {% if suggested_articles %}
+    <section class="section">
+        <div class="section-header">
+            <div>
+                <span class="section-eyebrow">Popular Picks</span>
+                <h2 class="section-title">Trending Stories</h2>
+            </div>
+        </div>
+        <div class="card-grid card-grid--4">
+            {% for article in suggested_articles %}
+                {% include 'testapp/partials/article_card.html' with article=article variant='landscape' %}
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
+</div>
+{% endblock %}
