@@ -1,0 +1,91 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ category.name }} — ABHI NEWS{% endblock %}
+{% block meta_description %}{{ category.description|default:'Latest stories from ABHI NEWS.' }}{% endblock %}
+
+{% block content %}
+<div class="container">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+        <a href="{% url 'home' %}">Home</a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">{{ category.name }}</span>
+    </nav>
+
+    <header class="category-hero" style="--cat-accent: {{ category.accent_color }};">
+        <div class="category-hero__copy">
+            <span class="section-eyebrow" style="color: {{ category.accent_color }};">Section</span>
+            <h1 class="category-hero__title">{{ category.name }}</h1>
+            {% if category.description %}
+            <p class="category-hero__desc">{{ category.description }}</p>
+            {% endif %}
+        </div>
+        <div class="category-hero__controls">
+            <span class="count-pill">{{ total_count }} {{ total_count|pluralize:"story,stories" }}</span>
+            <div class="sort-tabs" role="group" aria-label="Sort articles">
+                <a href="?sort=latest" class="sort-tab {% if sort == 'latest' %}is-active{% endif %}">Latest</a>
+                <a href="?sort=popular" class="sort-tab {% if sort == 'popular' %}is-active{% endif %}">Most Read</a>
+            </div>
+        </div>
+    </header>
+
+    {% if lead_article %}
+    <article class="category-lead">
+        <a href="{{ lead_article.get_absolute_url }}" class="category-lead__media">
+            <img src="{% static lead_article.image_path %}" alt="{{ lead_article.image_alt|default:lead_article.title }}">
+        </a>
+        <div class="category-lead__body">
+            <span class="badge" style="--badge-color: {{ category.accent_color }};">
+                {% if sort == 'popular' %}Top Story{% else %}Latest Lead{% endif %}
+            </span>
+            <h2 class="category-lead__title">
+                <a href="{{ lead_article.get_absolute_url }}">{{ lead_article.title }}</a>
+            </h2>
+            <p class="category-lead__summary">{{ lead_article.summary }}</p>
+            <div class="card__meta">
+                <span>{{ lead_article.author }}</span>
+                <span aria-hidden="true">&bull;</span>
+                <time datetime="{{ lead_article.published_at|date:'c' }}">{{ lead_article.published_at|date:"M j, Y" }}</time>
+                <span aria-hidden="true">&bull;</span>
+                <span>{{ lead_article.reading_time }} min read</span>
+                <span aria-hidden="true">&bull;</span>
+                <span>{{ lead_article.views_count }} views</span>
+            </div>
+            <a href="{{ lead_article.get_absolute_url }}" class="btn btn--outline">Read Full Story &rarr;</a>
+        </div>
+    </article>
+    {% endif %}
+
+    {% if page_obj.object_list %}
+    <section class="section section--compact">
+        <div class="card-grid {% if category.is_poster_layout %}card-grid--posters{% else %}card-grid--3{% endif %}">
+            {% for article in page_obj %}
+                {% if category.is_poster_layout %}
+                    {% include 'testapp/partials/article_card.html' with article=article variant='poster' %}
+                {% else %}
+                    {% include 'testapp/partials/article_card.html' with article=article variant='landscape' %}
+                {% endif %}
+            {% endfor %}
+        </div>
+
+        {% if page_obj.has_other_pages %}
+        <nav class="pagination" aria-label="Pagination">
+            {% if page_obj.has_previous %}
+            <a href="?sort={{ sort }}&amp;page={{ page_obj.previous_page_number }}" class="page-btn">&larr; Previous</a>
+            {% endif %}
+            <span class="page-info">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+            {% if page_obj.has_next %}
+            <a href="?sort={{ sort }}&amp;page={{ page_obj.next_page_number }}" class="page-btn">Next &rarr;</a>
+            {% endif %}
+        </nav>
+        {% endif %}
+    </section>
+    {% elif not lead_article %}
+    <div class="empty-state">
+        <h2>No stories in {{ category.name }} yet</h2>
+        <p>Check back soon or explore another section.</p>
+        <a href="{% url 'home' %}" class="btn btn--primary">Back to Home</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
