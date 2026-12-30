@@ -121,7 +121,7 @@ http://127.0.0.1:8000/
 
 ## 👨‍💻 Author
 
-**Abhishek**
+**Abhishek Dhakad**
 
 - GitHub: [@abhishek7400](https://github.com/abhishek7400)
 - Project: [Abhi News Project](https://github.com/abhishek7400/Abhi-news-project)
